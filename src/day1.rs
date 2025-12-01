@@ -101,6 +101,7 @@ fn part2(rotations: Vec<Rotation>) -> i64 {
     zeroes as i64
 }
 
+#[cfg(test)]
 mod tests {
     const EXAMPLE_INPUT: &str = "L68
 L30
