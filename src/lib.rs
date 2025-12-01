@@ -1,0 +1,16 @@
+use clap::ValueEnum;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]
+pub enum Part {
+    One,
+    Two,
+}
+
+pub mod day1;
+
+pub fn run(day: u8, part: Part, input: &str) -> i64 {
+    match day {
+        1 => day1::run_part(part, input),
+        _ => panic!("Day {} is not implemented yet.", day),
+    }
+}
