@@ -26,10 +26,9 @@ fn sorted_ids(ids: &[u64]) -> Vec<u64> {
         log::error!("Not enough IDs");
     }
 
-    // TODO: why is the map() necessary?
-    let mut counts: Vec<_> = counts.iter().map(|(k, v)| (*k, *v)).collect();
+    let mut counts: Vec<_> = counts.into_iter().collect();
     counts.sort_by_key(|&(_, count)| count);
-    counts.iter().map(|&(id, _)| id).collect()
+    counts.into_iter().map(|(id, _)| id).collect()
 }
 
 fn part1(ids: &[u64]) -> i64 {
