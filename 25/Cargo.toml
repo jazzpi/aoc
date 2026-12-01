@@ -1,0 +1,15 @@
+[package]
+name = "aoc25"
+version = "0.1.0"
+edition = "2024"
+
+[lib]
+name = "aoc25"
+
+[[bin]]
+name = "aoc25"
+
+[dependencies]
+clap = { version = "4.5.53", features = ["derive"] }
+flexi_logger = "0.31.7"
+log = "0.4.28"
