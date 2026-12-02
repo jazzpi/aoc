@@ -17,20 +17,12 @@ fn parse(input: &str) -> Vec<u64> {
 }
 
 fn to_num(c: char) -> u64 {
-    match c {
-        'r' => 0,
-        'o' => 1,
-        'y' => 2,
-        'g' => 3,
-        'b' => 4,
-        'v' => 5,
-        _ => panic!("Unexpected color: {c}"),
-    }
+    "roygbv".find(c).expect("Unexpected color") as u64
 }
 
 fn dist(pos: i64, color: u64) -> i64 {
-    let dist = (color as i64 - (pos % NUM_COLORS)).rem_euclid(NUM_COLORS);
-    if dist == 0 { NUM_COLORS } else { dist }
+    // Subtract 1 and add it back so we get 6 instead of 0 when we're on the same color
+    (color as i64 - pos - 1).rem_euclid(NUM_COLORS) + 1
 }
 
 fn part1(program: &[u64]) -> i64 {
