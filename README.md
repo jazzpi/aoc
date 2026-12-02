@@ -12,4 +12,4 @@ old repos unfortunately.
 | 2023 | 30    | Pure C | Yes |
 | 2024 | 4     | First stab at Rust | Yes |
 | 2025 | 2     | Second stab at Rust | Yes |
-| 2026 | 2     | I know Rust this time. Very little AI use and no generation at all. Closer to [AI:0 than AI:R](https://0rwx.com) | Yes |
+| 2026 | WIP   | I know Rust this time. Very little AI use and no generation at all. Closer to [AI:0 than AI:R](https://0rwx.com) | Yes |
