@@ -1,3 +1,5 @@
+use std::collections::BTreeSet;
+
 use crate::Part;
 
 pub fn run_part(part: Part, input: &str) -> i64 {
@@ -8,88 +10,77 @@ pub fn run_part(part: Part, input: &str) -> i64 {
     }
 }
 
-#[derive(PartialEq, Clone, Copy)]
-enum Cell {
-    Tree,
-    Ground,
+struct Map {
+    rows: usize,
+    cols: usize,
+    trees: Vec<BTreeSet<usize>>,
 }
 
-impl Cell {
-    pub fn from(c: char) -> Self {
-        match c {
-            '#' => Cell::Tree,
-            '.' => Cell::Ground,
-            _ => panic!("Unknown cell: {c}"),
+impl Map {
+    pub fn new(cols: usize, trees: Vec<BTreeSet<usize>>) -> Self {
+        Self {
+            rows: trees.len(),
+            cols,
+            trees,
         }
+    }
+
+    pub fn in_bounds(&self, row: usize, col: usize) -> bool {
+        row < self.rows && col < self.cols
+    }
+
+    pub fn is_tree(&self, row: usize, col: usize) -> bool {
+        self.trees[row].contains(&col)
+    }
+
+    pub fn trees(&self) -> &[BTreeSet<usize>] {
+        &self.trees
     }
 }
 
-type Map = Vec<Vec<Cell>>;
-
 fn parse(input: &str) -> Map {
-    let mut map = Map::new();
-    let mut line_length = None;
+    let mut trees = Vec::new();
+    let mut cols = None;
 
     for line in input.trim().lines() {
         let len = line.len();
-        match line_length {
-            Some(line_length) => assert_eq!(len, line_length),
-            None => line_length = Some(len),
+        match cols {
+            Some(cols) => assert_eq!(len, cols),
+            None => cols = Some(len),
         }
 
-        let row: Vec<Cell> = line.chars().map(Cell::from).collect();
-        map.push(row);
+        let row: BTreeSet<usize> = line
+            .chars()
+            .enumerate()
+            .filter_map(|(col, c)| match c {
+                '#' => Some(col),
+                _ => None,
+            })
+            .collect();
+        trees.push(row);
     }
 
-    map
+    Map::new(cols.expect("Empty input?"), trees)
 }
 
 fn part1(map: &Map) -> i64 {
     let mut squares = 0;
-    let max_row = map.len() - 1;
-    for (y, row) in map.iter().enumerate() {
-        for (x, &cell) in row.iter().enumerate() {
-            if cell == Cell::Ground {
-                continue;
-            }
+    for (y, row) in map.trees().iter().enumerate() {
+        for (i, &x) in row.iter().enumerate() {
             // TODO: we could bound the search space a bit: e.g. if we're in the second to last row
             // we only have to check the cell directly to the right
-            // TODO: if we have a row "#.#.#.#" we will check a ground cell 9 times
-            for right in right_trees(row, x) {
+            for &right in row.iter().skip(i + 1) {
                 let down = y + right - x;
-                if down > max_row {
+                if !map.in_bounds(down, right) {
                     continue;
                 }
-                if map[down][x] == Cell::Tree && map[down][right] == Cell::Tree {
+                if map.is_tree(down, x) && map.is_tree(down, right) {
                     squares += 1;
                 }
             }
         }
     }
     squares
-}
-
-fn right_trees(row: &[Cell], x: usize) -> TreeIterator<'_> {
-    TreeIterator { row, x: x + 1 }
-}
-
-struct TreeIterator<'a> {
-    row: &'a [Cell],
-    x: usize,
-}
-impl<'a> Iterator for TreeIterator<'a> {
-    type Item = usize;
-
-    fn next(&mut self) -> Option<Self::Item> {
-        while self.x < self.row.len() {
-            let x = self.x;
-            self.x += 1;
-            if self.row[x] == Cell::Tree {
-                return Some(x);
-            }
-        }
-        None
-    }
 }
 
 #[cfg(test)]
