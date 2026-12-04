@@ -12,4 +12,5 @@ name = "aoc26"
 [dependencies]
 clap = { version = "4.6.10", features = ["derive"] }
 flexi_logger = "0.32.0"
+itertools = "0.15.0"
 log = "0.4.35"
