@@ -6,7 +6,7 @@ pub fn run_part(part: Part, input: &str) -> i64 {
     let map = parse(input);
     match part {
         Part::One => part1(&map),
-        Part::Two => todo!(),
+        Part::Two => part2(&map),
     }
 }
 
@@ -33,8 +33,16 @@ impl Map {
         self.trees[row].contains(&col)
     }
 
-    pub fn trees(&self) -> &[BTreeSet<usize>] {
+    pub fn rows(&self) -> &[BTreeSet<usize>] {
         &self.trees
+    }
+
+    pub fn trees(&self) -> impl Iterator<Item = (usize, usize)> {
+        self.trees
+            .iter()
+            .enumerate()
+            .map(|(y, row)| row.iter().map(move |x| (y, *x)))
+            .flatten()
     }
 }
 
@@ -65,7 +73,7 @@ fn parse(input: &str) -> Map {
 
 fn part1(map: &Map) -> i64 {
     let mut squares = 0;
-    for (y, row) in map.trees().iter().enumerate() {
+    for (y, row) in map.rows().iter().enumerate() {
         for (i, &x) in row.iter().enumerate() {
             // TODO: we could bound the search space a bit: e.g. if we're in the second to last row
             // we only have to check the cell directly to the right
@@ -80,6 +88,37 @@ fn part1(map: &Map) -> i64 {
             }
         }
     }
+    squares
+}
+
+fn part2(map: &Map) -> i64 {
+    let mut squares = 0;
+
+    let trees: Vec<(usize, usize)> = map.trees().collect();
+    let rows = map.rows().len();
+    for (i, &(y, x)) in trees.iter().enumerate() {
+        for &(y2, x2) in &trees[i + 1..] {
+            // We only want trees to the right and down (or level). `trees` is sorted by
+            // (row, column) so dy >= 0, but we might get trees to the left (or directly down).
+            if x2 <= x {
+                continue;
+            }
+            let dy = y2 - y;
+            let dx = x2 - x;
+            // We have the top & right corners. So we only need to check bottom & left corners.
+            // First check if they're out of bounds: left corner will be left of the top corner by
+            // `dy`, bottom corner will be below the right corner by `dx`.
+            if dy > x || y2 + dx >= rows {
+                continue;
+            }
+            let br = (y2 + dx, x2 - dy);
+            let bl = (br.0 - dy, br.1 - dx);
+            if map.is_tree(br.0, br.1) && map.is_tree(bl.0, bl.1) {
+                squares += 1;
+            }
+        }
+    }
+
     squares
 }
 
@@ -210,6 +249,114 @@ mod tests {
 "
             )),
             30
+        );
+    }
+
+    #[test]
+    fn part2_example() {
+        assert_eq!(
+            part2(&parse(
+                "
+#...#
+.....
+.....
+.....
+#...#
+"
+            )),
+            1
+        );
+        assert_eq!(
+            part2(&parse(
+                "
+.#...
+....#
+.....
+#....
+...#.
+"
+            )),
+            1
+        );
+        assert_eq!(
+            part2(&parse(
+                "
+..#..
+.....
+#...#
+.....
+..#..
+"
+            )),
+            1
+        );
+        assert_eq!(
+            part2(&parse(
+                "
+....#..
+.......
+#......
+.......
+......#
+.......
+..#....
+"
+            )),
+            1
+        );
+        assert_eq!(
+            part2(&parse(
+                "
+#..#..#
+.......
+.......
+#..#..#
+.......
+.......
+#..#..#
+"
+            )),
+            6
+        );
+        assert_eq!(
+            part2(&parse(
+                "
+..#....
+....#..
+.#....#
+...#...
+#....#.
+..#....
+....#..
+"
+            )),
+            6
+        );
+        assert_eq!(
+            part2(&parse(
+                "
+#.###
+.##.#
+##.##
+.#.#.
+.##.#
+"
+            )),
+            5
+        );
+        assert_eq!(
+            part2(&parse(
+                "
+#######
+#######
+#######
+#######
+#######
+#######
+#######
+"
+            )),
+            196
         );
     }
 }
