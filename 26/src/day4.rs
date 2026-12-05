@@ -5,26 +5,17 @@ use crate::Part;
 const COLORS: [char; 6] = ['r', 'o', 'y', 'g', 'b', 'v'];
 
 pub fn run_part(part: Part, input: &str) -> i64 {
-    let data = parse(input);
     match part {
-        Part::One => part1(&data),
+        Part::One => part1(input),
         Part::Two => todo!(),
     }
 }
 
-fn parse(input: &str) -> Vec<Vec<char>> {
-    input
-        .trim()
-        .lines()
-        .map(|s| s.trim().chars().collect())
-        .collect()
-}
-
-fn part1(barcodes: &[Vec<char>]) -> i64 {
+fn part1(barcodes: &str) -> i64 {
     // TODO: This is a very naive brute-force implementation. Since all the barcodes are short it's
     // not really an issue. But probably this will break for part 2.
     let mut instructions = 0;
-    'outer: for barcode in barcodes {
+    'outer: for barcode in barcodes.lines() {
         for n in 1..barcode.len() {
             for inst in repeat_n(COLORS.iter().copied(), n).multi_cartesian_product() {
                 if produces(barcode, &inst) {
@@ -38,8 +29,8 @@ fn part1(barcodes: &[Vec<char>]) -> i64 {
     instructions as i64
 }
 
-fn produces(barcode: &[char], instructions: &[char]) -> bool {
-    for (b, i) in izip!(barcode, instructions.iter().cycle()) {
+fn produces(barcode: &str, instructions: &[char]) -> bool {
+    for (b, &i) in izip!(barcode.chars(), instructions.iter().cycle()) {
         match b {
             '?' => continue,
             c => {
@@ -58,14 +49,14 @@ mod tests {
 
     #[test]
     fn part1_example() {
-        assert_eq!(part1(&parse("rgbrgbrgbr")), 3);
-        assert_eq!(part1(&parse("?rv")), 2);
-        assert_eq!(part1(&parse("o??v???y")), 5);
-        assert_eq!(part1(&parse("??bg?v??")), 4);
-        assert_eq!(part1(&parse("??b?????")), 1);
-        assert_eq!(part1(&parse("???")), 1);
+        assert_eq!(part1("rgbrgbrgbr"), 3);
+        assert_eq!(part1("?rv"), 2);
+        assert_eq!(part1("o??v???y"), 5);
+        assert_eq!(part1("??bg?v??"), 4);
+        assert_eq!(part1("??b?????"), 1);
+        assert_eq!(part1("???"), 1);
         assert_eq!(
-            part1(&parse(
+            part1(
                 "
 rgbrgbrgbr
 ?rv
@@ -74,7 +65,7 @@ o??v???y
 ??b?????
 ???
 "
-            )),
+            ),
             16
         );
     }
@@ -83,6 +74,6 @@ o??v???y
     fn part1_repeats() {
         // This failed in the first implementation because it used permutations (without
         // replacements) instead of the self-cartesian product
-        assert_eq!(part1(&parse("??g?y?y?")), 3);
+        assert_eq!(part1("??g?y?y?"), 3);
     }
 }
