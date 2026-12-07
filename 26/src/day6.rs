@@ -7,14 +7,13 @@ use itertools::Itertools;
 
 use crate::Part;
 
-pub fn run_part(part: Part, input: &str) -> i64 {
+pub fn run_part(part: Part, input: &str) -> String {
     let data = parse(input);
     match part {
-        Part::One => part1(&data),
+        Part::One => format!("{}", part1(&data)),
         Part::Two => {
-            // This joker created a part where the answer is not one number...
             let (row, col) = part2(&data, DEFAULT_COORDS, 2026);
-            row * 100 + col
+            format!("{row}, {col}")
         }
     }
 }

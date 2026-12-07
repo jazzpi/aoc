@@ -2,12 +2,13 @@ use std::collections::HashMap;
 
 use crate::Part;
 
-pub fn run_part(part: Part, input: &str) -> i64 {
+pub fn run_part(part: Part, input: &str) -> String {
     let data = parse(input);
-    match part {
+    let result = match part {
         Part::One => part1(&data),
         Part::Two => part2(&data),
-    }
+    };
+    format!("{result}")
 }
 
 const NUM_COLORS: i64 = 6;

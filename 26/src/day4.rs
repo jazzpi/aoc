@@ -1,10 +1,11 @@
 use crate::Part;
 
-pub fn run_part(part: Part, input: &str) -> i64 {
-    match part {
+pub fn run_part(part: Part, input: &str) -> String {
+    let result = match part {
         Part::One => part1(input),
         Part::Two => part2(input),
-    }
+    };
+    format!("{result}")
 }
 
 fn part1(barcodes: &str) -> i64 {

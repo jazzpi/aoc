@@ -2,12 +2,13 @@ use std::collections::BTreeSet;
 
 use crate::Part;
 
-pub fn run_part(part: Part, input: &str) -> i64 {
+pub fn run_part(part: Part, input: &str) -> String {
     let map = parse(input);
-    match part {
+    let result = match part {
         Part::One => part1(&map),
         Part::Two => part2(&map),
-    }
+    };
+    format!("{result}")
 }
 
 struct Map {

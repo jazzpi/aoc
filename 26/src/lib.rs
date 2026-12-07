@@ -13,7 +13,7 @@ pub mod day4;
 pub mod day5;
 pub mod day6;
 
-pub fn run(day: u8, part: Part, input: &str) -> i64 {
+pub fn run(day: u8, part: Part, input: &str) -> String {
     match day {
         1 => day1::run_part(part, input),
         2 => day2::run_part(part, input),
