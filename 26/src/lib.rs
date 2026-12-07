@@ -11,6 +11,7 @@ pub mod day2;
 pub mod day3;
 pub mod day4;
 pub mod day5;
+pub mod day6;
 
 pub fn run(day: u8, part: Part, input: &str) -> i64 {
     match day {
@@ -19,6 +20,7 @@ pub fn run(day: u8, part: Part, input: &str) -> i64 {
         3 => day3::run_part(part, input),
         4 => day4::run_part(part, input),
         5 => day5::run_part(part, input),
+        6 => day6::run_part(part, input),
         _ => panic!("Day {} is not implemented yet.", day),
     }
 }
