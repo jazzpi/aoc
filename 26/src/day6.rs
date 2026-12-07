@@ -11,7 +11,11 @@ pub fn run_part(part: Part, input: &str) -> i64 {
     let data = parse(input);
     match part {
         Part::One => part1(&data),
-        Part::Two => part2(&data),
+        Part::Two => {
+            // This joker created a part where the answer is not one number...
+            let (row, col) = part2(&data, DEFAULT_COORDS, 2026);
+            row * 100 + col
+        }
     }
 }
 
@@ -38,8 +42,14 @@ fn parse(input: &str) -> Connections {
 }
 
 fn part1(connections: &Connections) -> i64 {
+    let grid = solve_grid(connections);
+    grid.center().unwrap() as i64 + 1
+}
+
+fn solve_grid(connections: &Connections) -> Grid {
     let n = connections.len();
     let mut grid = Grid::new(n);
+    println!("Solving {n} lights ({}x{} grid)", grid.side, grid.side);
     let corner = find_corner(connections);
     grid.place(corner, (0, 0), &connections[&corner]);
     let mut to_place: VecDeque<usize> = connections[&corner]
@@ -58,7 +68,7 @@ fn part1(connections: &Connections) -> i64 {
             }
         }
     }
-    grid.center().unwrap() as i64 + 1
+    grid
 }
 
 fn find_corner(connections: &Connections) -> usize {
@@ -187,6 +197,10 @@ impl Grid {
                 }
             })
     }
+
+    pub fn backward_map(&self) -> &HashMap<usize, (usize, usize)> {
+        &self.bwd
+    }
 }
 
 impl fmt::Debug for Grid {
@@ -219,8 +233,71 @@ impl fmt::Debug for Grid {
     }
 }
 
-fn part2(_connections: &Connections) -> i64 {
-    todo!()
+const DEFAULT_COORDS: [(isize, isize); 3] = [(47, 30), (29, 59), (56, 35)];
+
+fn part2(connections: &Connections, coords: [(isize, isize); 3], target: usize) -> (i64, i64) {
+    let grid = solve_grid(connections);
+    let mut bwd: HashMap<usize, (isize, isize)> = grid
+        .backward_map()
+        .iter()
+        .map(|(&k, &c)| (k, (c.0 as isize, c.1 as isize)))
+        .collect();
+    let delta = |a: (isize, isize), b: (isize, isize)| (b.0 - a.0, b.1 - a.1);
+    let expected_d1 = delta(coords[0], coords[1]);
+    let c1 = bwd[&0];
+    let c2 = bwd[&1];
+    let actual_d1 = delta(c1, c2);
+    if (actual_d1.0 != 0 && actual_d1.0.abs() != expected_d1.0.abs())
+        || (actual_d1.1 != 0 && actual_d1.1.abs() != expected_d1.1.abs())
+    {
+        transpose(&mut bwd, c1);
+    }
+    let c2 = bwd[&1];
+    let actual_d1 = delta(c1, c2);
+    if actual_d1.0 == -expected_d1.0 {
+        flip_y(&mut bwd, c1.0);
+    } else if actual_d1.0 != expected_d1.0 {
+        panic!("Wrong operations...");
+    }
+    let c2 = bwd[&1];
+    let actual_d1 = delta(c1, c2);
+    if actual_d1.1 == -expected_d1.1 {
+        flip_x(&mut bwd, c1.1);
+    } else if actual_d1.0 != expected_d1.0 {
+        panic!("Wrong operations...")
+    }
+    translate(&mut bwd, delta(c1, coords[0]));
+    assert_eq!(bwd[&0], coords[0]);
+    assert_eq!(bwd[&1], coords[1]);
+    assert_eq!(bwd[&2], coords[2]);
+
+    assert!(target >= 1);
+    let target = bwd[&(target - 1)];
+    (target.0 as i64, target.1 as i64)
+}
+
+fn transpose(bwd: &mut HashMap<usize, (isize, isize)>, about: (isize, isize)) {
+    for coord in bwd.values_mut() {
+        *coord = (about.0 + coord.1 - about.1, about.1 + coord.0 - about.0)
+    }
+}
+
+fn translate(bwd: &mut HashMap<usize, (isize, isize)>, delta: (isize, isize)) {
+    for coord in bwd.values_mut() {
+        *coord = (coord.0 + delta.0, coord.1 + delta.1)
+    }
+}
+
+fn flip_y(bwd: &mut HashMap<usize, (isize, isize)>, about: isize) {
+    for coord in bwd.values_mut() {
+        *coord = (about - (coord.0 - about), coord.1)
+    }
+}
+
+fn flip_x(bwd: &mut HashMap<usize, (isize, isize)>, about: isize) {
+    for coord in bwd.values_mut() {
+        *coord = (coord.0, about - (coord.1 - about))
+    }
 }
 
 #[cfg(test)]
@@ -242,6 +319,29 @@ mod tests {
 "
             )),
             6
+        );
+    }
+
+    #[test]
+    fn part2_example() {
+        const COORDS: [(isize, isize); 3] = [(11, 20), (10, 22), (12, 20)];
+        assert_eq!(
+            part2(
+                &parse(
+                    "
+7-8
+6-9,8
+1-4,6
+5-7,6,2
+9-2,4
+3-1
+8-3
+"
+                ),
+                COORDS,
+                7
+            ),
+            (12, 22)
         );
     }
 }
