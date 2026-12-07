@@ -69,6 +69,7 @@ dependencies = [
  "flexi_logger",
  "itertools",
  "log",
+ "regex",
 ]
 
 [[package]]
